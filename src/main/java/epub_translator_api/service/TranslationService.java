@@ -1,4 +1,5 @@
 package epub_translator_api.service;
+import epub_translator_api.model.JobStatus;
 import epub_translator_api.model.TranslationJob;
 
 import java.io.IOException;
@@ -6,6 +7,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.time.LocalDateTime;
+import java.util.NoSuchElementException;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -41,6 +44,9 @@ public class TranslationService {
             job.setOriginalFileName(file.getOriginalFilename());
             job.setTargetLanguage(targetLanguage);
             job.setOriginalFilePath(filePath.toString());
+            job.setStatus(JobStatus.PENDING);
+            job.setProgress(0);
+            job.setCreatedAt(LocalDateTime.now());
 
             TranslationJob savedJob = repository.save(job);
             return TranslationJobResponse.fromEntity(savedJob);
@@ -52,7 +58,7 @@ public class TranslationService {
 
     public TranslationJobResponse getJobById(UUID id){   
         TranslationJob job = repository.findById(id)
-                .orElseThrow(()-> new IllegalArgumentException("Translation job not found."));
+                .orElseThrow(()-> new NoSuchElementException("Translation job not found."));
            return TranslationJobResponse.fromEntity(job);
     }
 
